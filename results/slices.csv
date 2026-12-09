@@ -1,0 +1,49 @@
+slice,level,set,n_images,n_objects
+Tổng thể,ảnh,test,5000,92901
+Tổng thể,ảnh,holdout,5000,92616
+Tổng thể,ảnh,dev,1000,18309
+Vật nhỏ (<32 px),vật,test,,51510
+Vật nhỏ (<32 px),vật,holdout,,51210
+Vật nhỏ (<32 px),vật,dev,,10175
+Vật rất nhỏ (<16 px),vật,test,,19077
+Vật rất nhỏ (<16 px),vật,holdout,,19035
+Vật rất nhỏ (<16 px),vật,dev,,3849
+Vật bị che,vật,test,,43758
+Vật bị che,vật,holdout,,43898
+Vật bị che,vật,dev,,8863
+Ảnh nhiều vật nhỏ (≥60% vật <32 px),ảnh,test,1933,41196
+Ảnh nhiều vật nhỏ (≥60% vật <32 px),ảnh,holdout,1950,41473
+Ảnh nhiều vật nhỏ (≥60% vật <32 px),ảnh,dev,406,8492
+Ảnh đông (>25 vật),ảnh,test,1063,35070
+Ảnh đông (>25 vật),ảnh,holdout,1065,34605
+Ảnh đông (>25 vật),ảnh,dev,208,6758
+Ảnh thưa (≤10 vật),ảnh,test,1121,8024
+Ảnh thưa (≤10 vật),ảnh,holdout,1121,8110
+Ảnh thưa (≤10 vật),ảnh,dev,226,1700
+Có lớp yếu (rider/xe máy/xe đạp),ảnh,test,441,10920
+Có lớp yếu (rider/xe máy/xe đạp),ảnh,holdout,442,10909
+Có lớp yếu (rider/xe máy/xe đạp),ảnh,dev,98,2403
+Có rider,ảnh,test,261,6603
+Có rider,ảnh,holdout,254,6653
+Có rider,ảnh,dev,52,1316
+Có xe máy,ảnh,test,171,3913
+Có xe máy,ảnh,holdout,163,3622
+Có xe máy,ảnh,dev,40,910
+Có xe đạp,ảnh,test,289,7603
+Có xe đạp,ảnh,holdout,289,7606
+Có xe đạp,ảnh,dev,57,1511
+Có bus,ảnh,test,614,13406
+Có bus,ảnh,holdout,628,13685
+Có bus,ảnh,dev,138,2954
+Đêm,ảnh,test,1967,32471
+Đêm,ảnh,holdout,1962,32480
+Đêm,ảnh,dev,400,6497
+Bình minh/hoàng hôn,ảnh,test,387,7560
+Bình minh/hoàng hôn,ảnh,holdout,391,7405
+Bình minh/hoàng hôn,ảnh,dev,71,1424
+Thời tiết xấu (mưa/tuyết/sương),ảnh,test,762,13950
+Thời tiết xấu (mưa/tuyết/sương),ảnh,holdout,758,13736
+Thời tiết xấu (mưa/tuyết/sương),ảnh,dev,153,2694
+Cao tốc,ảnh,test,1234,18186
+Cao tốc,ảnh,holdout,1265,18211
+Cao tốc,ảnh,dev,244,3595
