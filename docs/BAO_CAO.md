@@ -11,7 +11,7 @@
 - **Bản này thay đổi 5 điểm so với đợt trước:** khảo sát kho trước khi chia; chia theo tầng; pool lớn hơn (20.000 ảnh); active learning 3 vòng, chọn ảnh **khi chưa biết nhãn**; test theo tình huống, chốt trước, kèm holdout niêm phong.
 - **Đã làm:** khảo sát 79.863 ảnh có nhãn; chia 5 tập theo 27 tầng, tỉ lệ các nhóm khớp kho tới khoảng 0,1 điểm %; chốt 16 lát cắt test; chuyển nhãn sang YOLO và giấu nhãn 20.000 ảnh pool; train M0 tới hội tụ (dev mAP50 47,3%); chạy 3 vòng active learning cho 3 nhánh; xác nhận một lần trên holdout; thử thêm giả lập đêm và cắt ô (Bước 9).
 - **Kết quả chính sau 3 vòng, xác nhận trên holdout niêm phong (5.000 ảnh):** chọn ảnh theo điểm yếu, **không nhìn nhãn** (Targeted), cho mAP50 48,9%, so với 46,6% của Random và 45,6% của M0. mAP50 lớp yếu 33,7%, so với 29,7% của Random. Recall lớp yếu hơn Random +5,4 điểm [+3,5; +7,7]. Cả 4 ngưỡng thành công đều đạt trên test và holdout. Chỉ sau 1 vòng (thêm 500 ảnh), Targeted đã vượt Random sau 3 vòng (thêm 1.500 ảnh).
-- **Bước 9 (thử thêm, trên test):** cắt ảnh thành 4 ô khi dự đoán nâng mAP50 của Targeted từ 47,0% lên **51,2%** [+3,4; +5,0], recall vật < 16 px từ 31% lên 52%, đổi lại dự đoán chậm khoảng 5 lần và nhiều dự đoán sai hơn. Giả lập ảnh đêm khi train **không có tác dụng** (−0,1 so với đối chứng, không có ý nghĩa thống kê).
+- **Bước 9 (thử thêm, trên test):** cắt ảnh thành 4 ô khi dự đoán nâng mAP50 của Targeted từ 47,0% lên **51,2%** [+3,4; +5,0], recall vật < 16 px từ 31% lên 52%, đổi lại dự đoán chậm khoảng 5 lần và nhiều dự đoán sai hơn. Giả lập ảnh đêm khi train **không có tác dụng** (−0,2 so với đối chứng, không có ý nghĩa thống kê).
 - **Phát hiện khi khảo sát:** xe máy chỉ chiếm 0,23% số vật. Base 3.000 ảnh chỉ có 132 xe máy, trong khi pool 20.000 ảnh có 918. Đây là "nguyên liệu" để vòng lặp bù lớp yếu.
 
 ---
@@ -50,7 +50,7 @@ Ba nhánh được so sánh. Cả ba dùng cùng số ảnh và cùng cách trai
 | **Targeted** | 300 ảnh nhắm điểm yếu + 150 ảnh model không chắc chắn + 50 ảnh ngẫu nhiên; **không dùng nhãn** | Phương pháp chính |
 | Oracle | Như Targeted nhưng **được nhìn nhãn thật** | Mức trần |
 
-Kế hoạch chi tiết nằm trong `docs/KE_HOACH.md`.
+Kế hoạch chi tiết nằm trong [`docs/KE_HOACH.md`](KE_HOACH.md).
 
 ---
 
@@ -79,7 +79,7 @@ Kế hoạch chi tiết nằm trong `docs/KE_HOACH.md`.
 
 ## 3. Bước 0 · Cấu hình
 
-Mọi lựa chọn được ghi vào `configs/config.yaml` **trước khi train**, để không "đặt luật sau khi xem kết quả".
+Mọi lựa chọn được ghi vào [`configs/config.yaml`](../configs/config.yaml) **trước khi train**, để không "đặt luật sau khi xem kết quả".
 
 | Tham số | Giá trị | Lý do |
 |---|---|---|
@@ -104,7 +104,7 @@ Ngưỡng 2 gồm hai điều kiện, nên các bảng sau tách thành 2a và 2
 
 ### 4.1 Cách làm
 
-Đây là góp ý số 1 của nhóm: phải biết kho có gì trước khi chia. Script `scripts/step1_profile.py` đọc hai file nhãn gốc của BDD100K (`bdd100k_labels_images_train.json` 1,45 GB và `..._val.json` 208 MB). Script đọc từng phần, không nạp cả file vào RAM, và chạy xong trong khoảng 3 phút. Với mỗi ảnh, script ghi lại thời tiết, thời điểm, cảnh, số vật, số vật nhỏ, số vật bị che, và số vật của từng lớp.
+Đây là góp ý số 1 của nhóm: phải biết kho có gì trước khi chia. Script [`scripts/step1_profile.py`](../scripts/step1_profile.py) đọc hai file nhãn gốc của BDD100K (`bdd100k_labels_images_train.json` 1,45 GB và `..._val.json` 208 MB). Script đọc từng phần, không nạp cả file vào RAM, và chạy xong trong khoảng 3 phút. Với mỗi ảnh, script ghi lại thời tiết, thời điểm, cảnh, số vật, số vật nhỏ, số vật bị che, và số vật của từng lớp.
 
 Nhãn và ảnh khớp nhau: val có 10.000/10.000 ảnh có nhãn; train có 69.863 ảnh có nhãn. 137 ảnh train không có nhãn nên bị bỏ qua.
 
@@ -136,7 +136,7 @@ Phân bố theo lớp (số vật):
 | **motorcycle** | **3.454** | **0,23%** |
 | train | 151 | 0,01% |
 
-Các con số khớp với bài báo BDD100K (Yu et al., CVPR 2020).
+Các con số khớp với bài báo BDD100K (Yu et al., CVPR 2020). Số liệu tính từ [results/profile.csv](../results/profile.csv) (mỗi ảnh một dòng: thời tiết, thời điểm, cảnh, số vật từng lớp).
 
 ### 4.3 Nhận xét
 
@@ -147,7 +147,7 @@ Các con số khớp với bài báo BDD100K (Yu et al., CVPR 2020).
 
 ### 4.4 Ảnh mẫu
 
-Script ghép 8 ảnh ngẫu nhiên của mỗi tầng thành một lưới (27 file trong `results/samples/`). Góc trên trái mỗi ảnh ghi số vật.
+Script ghép 8 ảnh ngẫu nhiên của mỗi tầng thành một lưới (27 file trong [`results/samples/`](../results/samples/)). Góc trên trái mỗi ảnh ghi số vật.
 
 ![Ngày · trời tốt · thưa](img/ngay_tot_thua.jpg)
 *Ngày, trời tốt, ảnh thưa (≤ 10 vật): chủ yếu cao tốc và đường vắng.*
@@ -218,6 +218,8 @@ So với đợt trước: pool tăng từ 7.000 lên 20.000; tập đánh giá t
 | **test** | 5.000 | 92.901 | 18,6 | 39,3% | 15,2% | 21,3% | 22,4% | 8,8% | 228 | 320 | 520 |
 | **holdout** | 5.000 | 92.616 | 18,5 | 39,2% | 15,2% | 21,3% | 22,4% | 8,8% | 224 | 329 | 487 |
 
+*Nguồn: [results/SPLIT.md](../results/SPLIT.md). Danh sách ảnh từng tập: [results/splits/](../results/splits/).*
+
 - Tỉ lệ đêm, thời tiết xấu, ảnh đông, ảnh thưa của mỗi tập **khớp kho tới khoảng 0,1 điểm %**.
 - Tỉ lệ ảnh có lớp yếu không nằm trong tiêu chí chia nên lệch nhẹ (base 9,5%, dev 9,8% so với 9,1% của kho). Mức lệch này chấp nhận được.
 - **Pool có 918 xe máy, gấp khoảng 7 lần base.** Đây là nguồn để vòng lặp bù lớp yếu.
@@ -238,7 +240,7 @@ So với đợt trước: pool tăng từ 7.000 lên 20.000; tập đánh giá t
 | Bình minh/hoàng hôn · không rõ | 4 | 12 | 7 | 23 |
 | **Cộng** | **678** | **1.699** | **623** | **3.000** |
 
-Bảng đầy đủ 27 tầng cho cả 5 tập nằm ở Phụ lục A.
+Bảng đầy đủ 27 tầng cho cả 5 tập nằm ở Phụ lục A và trong [results/SPLIT.md](../results/SPLIT.md).
 
 ---
 
@@ -284,6 +286,8 @@ Cách làm này giống cách ngành ADAS kiểm thử theo **kịch bản**: ch
 | Thời tiết xấu | ảnh | 762 ảnh | 758 ảnh | 153 ảnh |
 | Cao tốc | ảnh | 1.234 ảnh | 1.265 ảnh | 244 ảnh |
 
+*Nguồn: [results/slices.csv](../results/slices.csv). Danh sách ảnh từng lát cắt: [results/slices_test/](../results/slices_test/).*
+
 **Nhận xét:**
 - Phần lớn lát cắt đủ mẫu.
 - **Từng lớp yếu riêng lẻ chưa đủ 300 ảnh trên test** (xe máy 171, rider 261, xe đạp 289). Vì vậy **lát cắt chính cho lớp yếu là "Có lớp yếu" gộp**: 441 ảnh, 1.068 vật lớp yếu. Từng lớp riêng chỉ để tham khảo, kèm khoảng tin cậy.
@@ -299,7 +303,7 @@ Mỗi chênh lệch giữa hai model sẽ kèm **khoảng tin cậy 95%**, tính
 
 ### 7.1 Việc cần làm
 
-YOLO cần mỗi ảnh có một file nhãn `.txt`. Mỗi dòng của file là một vật: `lớp  tâm_x  tâm_y  rộng  cao`, toạ độ chia theo kích thước ảnh (0–1). Script `scripts/step4_yolo.py` đọc file nhãn gốc của BDD100K và ghi file `.txt` cho 34.000 ảnh đã chia ở Bước 2 (base, dev, pool, test, holdout). Script giữ 10 lớp detection và bỏ vạch kẻ đường, vùng lái được.
+YOLO cần mỗi ảnh có một file nhãn `.txt`. Mỗi dòng của file là một vật: `lớp  tâm_x  tâm_y  rộng  cao`, toạ độ chia theo kích thước ảnh (0–1). Script [`scripts/step4_yolo.py`](../scripts/step4_yolo.py) đọc file nhãn gốc của BDD100K và ghi file `.txt` cho 34.000 ảnh đã chia ở Bước 2 (base, dev, pool, test, holdout). Script giữ 10 lớp detection và bỏ vạch kẻ đường, vùng lái được.
 
 ### 7.2 Hai điểm khác plan
 
@@ -327,7 +331,7 @@ Khi một vòng chọn xong 500 ảnh, hàm `reveal_labels()` chép nhãn của 
 | Kích thước ảnh | 200/200 ảnh lấy ngẫu nhiên đều 1280 × 720, đúng giả định khi chia toạ độ |
 | Vẽ thử khung từ file YOLO | Khung khớp vật (hình dưới) |
 
-Số vật từng lớp sau khi chuyển:
+Số vật từng lớp sau khi chuyển: (nguồn: [data/prepared/STEP4.md](../data/prepared/STEP4.md))
 
 | Tập | Ảnh | Vật | pedestrian | rider | car | truck | bus | train | motorcycle | bicycle | traffic light | traffic sign |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -346,17 +350,17 @@ Số vật từng lớp sau khi chuyển:
 
 | File | Nội dung |
 |---|---|
-| `data/prepared/lists/{base,dev,pool,test,holdout}.txt` | Danh sách đường dẫn ảnh từng tập |
-| `data/prepared/data_m0.yaml` | Train trên base, chọn checkpoint trên dev (dùng ở Bước 5) |
-| `data/prepared/data_eval_test.yaml`, `data_eval_holdout.yaml` | Đánh giá trên test và holdout |
+| [`data/prepared/lists/{base,dev,pool,test,holdout}.txt`](../data/prepared/lists/) | Danh sách đường dẫn ảnh từng tập |
+| [`data/prepared/data_m0.yaml`](../data/prepared/data_m0.yaml) | Train trên base, chọn checkpoint trên dev (dùng ở Bước 5) |
+| [`data/prepared/data_eval_test.yaml`](../data/prepared/data_eval_test.yaml), `data_eval_holdout.yaml` | Đánh giá trên test và holdout |
 | `data/prepared/pool_labels_hidden/` | Nhãn pool, bị giấu |
-| `data/prepared/STEP4.md` | Bảng thống kê ở trên |
+| [`data/prepared/STEP4.md`](../data/prepared/STEP4.md) | Bảng thống kê ở trên |
 
 ## 8. Bước 5–6 · M0 và điểm yếu đầu tiên
 
 ### 8.1 Bước 5 · Train M0
 
-**Cách chạy:** script `scripts/step5_train_m0.py` chạy trên PC (RTX 5050 8 GB). Script đọc tham số từ `configs/config.yaml`, train trên base 3.000 ảnh, và sau mỗi epoch chấm trên dev 1.000 ảnh. Sau mỗi epoch, script ghi file `TIEN_DO.md` gồm epoch, tốc độ, thời gian còn lại và mAP trên dev, để theo dõi trong lúc train.
+**Cách chạy:** script [`scripts/step5_train_m0.py`](../scripts/step5_train_m0.py) chạy trên PC (RTX 5050 8 GB). Script đọc tham số từ [`configs/config.yaml`](../configs/config.yaml), train trên base 3.000 ảnh, và sau mỗi epoch chấm trên dev 1.000 ảnh. Sau mỗi epoch, script ghi file `TIEN_DO.md` gồm epoch, tốc độ, thời gian còn lại và mAP trên dev, để theo dõi trong lúc train.
 
 **Sự cố và cách xử lý:**
 
@@ -385,7 +389,7 @@ Số vật từng lớp sau khi chuyển:
 
 ### 8.2 Bước 6 · Đánh giá M0 trên test
 
-**Cách chấm:** script `scripts/eval_slices.py` chạy M0 trên 5.000 ảnh test (960 px, conf ≥ 0,001), rồi ghép dự đoán với nhãn (cùng lớp, IoU ≥ 0,5). Từ đó tính mAP50, recall và precision ở ngưỡng 0,25 cho từng lát cắt và từng lớp, kèm khoảng tin cậy 95% (bootstrap 1.000 lần trên ảnh). mAP tính trung bình trên 9 lớp. Lớp *train* bị bỏ ra vì test chỉ có 12 vật và base chỉ có 7, không đủ để học hay đo.
+**Cách chấm:** script [`scripts/eval_slices.py`](../scripts/eval_slices.py) chạy M0 trên 5.000 ảnh test (960 px, conf ≥ 0,001), rồi ghép dự đoán với nhãn (cùng lớp, IoU ≥ 0,5). Từ đó tính mAP50, recall và precision ở ngưỡng 0,25 cho từng lát cắt và từng lớp, kèm khoảng tin cậy 95% (bootstrap 1.000 lần trên ảnh). mAP tính trung bình trên 9 lớp. Lớp *train* bị bỏ ra vì test chỉ có 12 vật và base chỉ có 7, không đủ để học hay đo.
 
 **Tổng thể:** mAP50 **44,3%** [43,2–45,9] · recall 61,9% · precision 66,2%.
 
@@ -436,7 +440,7 @@ Vật nhỏ vẫn là nút thắt. Tuy vậy, vật 16–32 px đã được tì
 
 Recall của **vật lớp yếu** là **29,8%** [26,3–33,3]. Con số này tụt mạnh ở ban đêm (20%), khi trời xấu (18%) và trên cao tốc (16%). Đây là **mốc xuất phát** cho ngưỡng thành công số 1: nhánh Targeted phải hơn Random ít nhất 3 điểm.
 
-Bảng đầy đủ, kèm khoảng tin cậy của từng chỉ số, nằm ở `results/eval/report_test_m0.md`.
+Bảng đầy đủ, kèm khoảng tin cậy của từng chỉ số, nằm ở [`results/eval/report_test_m0.md`](../results/eval/report_test_m0.md).
 
 ### 8.3 Bước 6 · Tìm điểm yếu trên dev
 
@@ -493,7 +497,7 @@ Phương án bị loại: chọn đúng 2 nhóm đứng đầu theo lỗi vượ
 
 ## 9. Bước 7 · Vòng lặp active learning
 
-**Cách chạy:** mỗi vòng dùng một lệnh `scripts/al_round.py`, chạy lần lượt 3 nhánh. Với mỗi nhánh, script chọn 500 ảnh từ pool, mở nhãn đúng 500 ảnh đó, rồi train tiếp từ model vòng trước trên **toàn bộ** ảnh đã có nhãn (12 epoch, AdamW, lr0 0,0003, warmup 1 epoch). Cuối cùng script chấm trên test và dev. Nhật ký chi tiết nằm ở `results/NHAT_KY_VONG_LAP.md`.
+**Cách chạy:** mỗi vòng dùng một lệnh [`scripts/al_round.py`](../scripts/al_round.py), chạy lần lượt 3 nhánh. Với mỗi nhánh, script chọn 500 ảnh từ pool, mở nhãn đúng 500 ảnh đó, rồi train tiếp từ model vòng trước trên **toàn bộ** ảnh đã có nhãn (12 epoch, AdamW, lr0 0,0003, warmup 1 epoch). Cuối cùng script chấm trên test và dev. Nhật ký chi tiết nằm ở [`results/NHAT_KY_VONG_LAP.md`](../results/NHAT_KY_VONG_LAP.md).
 
 ![Vòng lặp active learning](img/so_do_vong_lap.png)
 
@@ -504,7 +508,7 @@ Phương án bị loại: chọn đúng 2 nhóm đứng đầu theo lỗi vượ
 
 ### 9.1 Vòng 1 · Điểm yếu: lớp yếu (rider, xe máy, xe đạp) và truck/bus
 
-**500 ảnh mỗi nhánh chọn được có gì** (đếm sau khi đã mở nhãn):
+**500 ảnh mỗi nhánh chọn được có gì** (đếm sau khi đã mở nhãn): Nguồn: [results/NHAT_KY_VONG_LAP.md](../results/NHAT_KY_VONG_LAP.md). Danh sách ảnh từng nhánh, từng vòng: [data/prepared/al/](../data/prepared/al/).
 
 | Nhánh | Vật | Xe máy | Rider | Xe đạp | Truck | Bus | Ảnh đêm | Ảnh đông |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -518,7 +522,7 @@ Phương án bị loại: chọn đúng 2 nhóm đứng đầu theo lỗi vượ
 
 **Thời gian:** Random 13 phút, Targeted khoảng 18 phút (6 phút chọn ảnh, 12 phút train), Oracle khoảng 13 phút.
 
-**Kết quả trên test** (5.000 ảnh). Chênh lệch kèm khoảng tin cậy 95% (bootstrap ghép cặp 300 lần); dấu * nghĩa là khoảng tin cậy không chứa 0.
+**Kết quả trên test** (5.000 ảnh). Chênh lệch kèm khoảng tin cậy 95% (bootstrap ghép cặp 300 lần); dấu * nghĩa là khoảng tin cậy không chứa 0. Bảng đầy đủ: [results/so_sanh_vong1.md](../results/so_sanh_vong1.md).
 
 | Chỉ số | M0 | Random | **Targeted** | Oracle | Targeted − Random | Oracle − Random | Targeted − M0 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -558,7 +562,7 @@ Vật rất nhỏ, vật bị che, traffic sign và traffic light vẫn đứng 
 
 ### 9.3 Vòng 2 · Điểm yếu: lớp yếu và pedestrian
 
-**500 ảnh mỗi nhánh chọn được:**
+**500 ảnh mỗi nhánh chọn được:** Nguồn: [results/NHAT_KY_VONG_LAP.md](../results/NHAT_KY_VONG_LAP.md).
 
 | Nhánh | Vật | Xe máy | Rider | Xe đạp | Truck | Bus | Ảnh đêm | Ảnh đông |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -568,7 +572,7 @@ Vật rất nhỏ, vật bị che, traffic sign và traffic light vẫn đứng 
 
 Targeted lại gom được khoảng 5 lần số vật lớp yếu so với Random (510 so với 98). Ảnh đêm vẫn ít (96 so với 189).
 
-**Kết quả trên test sau vòng 2** (4.000 ảnh có nhãn mỗi nhánh; bootstrap ghép cặp 300 lần):
+**Kết quả trên test sau vòng 2** (4.000 ảnh có nhãn mỗi nhánh; bootstrap ghép cặp 300 lần): Bảng đầy đủ: [results/so_sanh_vong2.md](../results/so_sanh_vong2.md).
 
 | Chỉ số | M0 | Random r2 | **Targeted r2** | Oracle r2 | Targeted − Random | Oracle − Random | Targeted − M0 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -610,7 +614,7 @@ Phương án "lớp yếu ban đêm" (nhóm sót nặng nhất, 82%) để dành
 
 ### 9.5 Vòng 3 · Điểm yếu: pedestrian và truck/bus
 
-**500 ảnh mỗi nhánh chọn được:**
+**500 ảnh mỗi nhánh chọn được:** Nguồn: [results/NHAT_KY_VONG_LAP.md](../results/NHAT_KY_VONG_LAP.md).
 
 | Nhánh | Vật | Pedestrian* | Xe máy | Rider | Xe đạp | Truck | Bus | Ảnh đêm |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -622,7 +626,7 @@ Phương án "lớp yếu ban đêm" (nhóm sót nặng nhất, 82%) để dành
 
 Có một sự cố khi chạy: nhánh Random vòng 3 tắt đột ngột ở epoch 2, không có thông báo lỗi. Có thể do driver hoặc do thiếu bộ nhớ trên Windows. Nhóm chạy lại cùng lệnh, script giữ nguyên 500 ảnh đã chọn và train lại nhánh này từ đầu, nên kết quả vẫn tái lập được.
 
-**Kết quả trên test sau vòng 3** (4.500 ảnh có nhãn mỗi nhánh; bootstrap ghép cặp 300 lần):
+**Kết quả trên test sau vòng 3** (4.500 ảnh có nhãn mỗi nhánh; bootstrap ghép cặp 300 lần): Bảng đầy đủ: [results/so_sanh_vong3.md](../results/so_sanh_vong3.md).
 
 | Chỉ số | M0 | Random r3 | **Targeted r3** | Oracle r3 | Targeted − Random | Oracle − Random | Targeted − M0 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -675,7 +679,7 @@ Có một sự cố khi chạy: nhánh Random vòng 3 tắt đột ngột ở ep
 
 ### 9.7 Bảng tham số và số liệu đầy đủ từng vòng
 
-**Tham số chung, giữ nguyên ở mọi vòng và mọi nhánh:**
+**Tham số chung, giữ nguyên ở mọi vòng và mọi nhánh:** Nguồn: [configs/config.yaml](../configs/config.yaml).
 
 | Nhóm | Tham số | Giá trị |
 |---|---|---|
@@ -697,7 +701,7 @@ Có một sự cố khi chạy: nhánh Random vòng 3 tắt đột ngột ở ep
 | Chấm | Test / dev | 5.000 / 1.000 ảnh, IoU 0,5, mAP tính trên 9 lớp (bỏ lớp train) |
 | | Khoảng tin cậy | Bootstrap ghép cặp theo ảnh, 300 lần |
 
-**Số liệu từng vòng:**
+**Số liệu từng vòng:** Nguồn: [results/NHAT_KY_VONG_LAP.md](../results/NHAT_KY_VONG_LAP.md) và [results/so_sanh_vong3.md](../results/so_sanh_vong3.md).
 
 | Vòng | Điểm yếu (Targeted, Oracle) | Nhánh | Ảnh có nhãn | Vật lớp yếu / truck+bus / ảnh đêm trong 500 ảnh chọn | Thời gian chọn + train | Epoch tốt nhất | Dev mAP50 | **Test mAP50** | Test mAP50 lớp yếu | Test recall lớp yếu |
 |---|---|---|---:|---|---|---:|---:|---:|---:|---:|
@@ -731,7 +735,7 @@ Dev mAP50 lấy từ Ultralytics (10 lớp, tính cả lớp train), còn test m
 
 ## 10. Bước 8 · Xác nhận trên holdout
 
-**Cách làm:** holdout gồm 5.000 ảnh val, được chia tầng giống hệt test và **niêm phong** từ Bước 2. Trong suốt Bước 5–7, không quyết định nào dựa trên holdout. Ở bước này, chỉ 4 model cuối (M0, Random r3, Targeted r3, Oracle r3) được chấm, **mỗi model một lần**, cùng cách chấm như test. Kết quả được ghi nguyên như chạy ra.
+**Cách làm:** holdout gồm 5.000 ảnh val, được chia tầng giống hệt test và **niêm phong** từ Bước 2. Trong suốt Bước 5–7, không quyết định nào dựa trên holdout. Ở bước này, chỉ 4 model cuối (M0, Random r3, Targeted r3, Oracle r3) được chấm, **mỗi model một lần**, cùng cách chấm như test. Kết quả được ghi nguyên như chạy ra. Bảng đầy đủ: [results/so_sanh_holdout.md](../results/so_sanh_holdout.md).
 
 | Chỉ số (holdout) | M0 | Random r3 | **Targeted r3** | Oracle r3 | Targeted − Random | Targeted − M0 | Oracle − Random |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -814,11 +818,11 @@ Nhãn giữ nguyên, vì vị trí vật không đổi. Dưới đây là ví d�
 | Optimizer, lr, ảnh, batch, seed | AdamW, lr0 3e-4, 960 px, batch 16, seed 42 (như Bước 7) | Giống hệt |
 | Giả lập đêm | Không | Có, xác suất 0,5 với ảnh không phải đêm |
 
-**Kết quả trên test:**
+**Kết quả trên test:** Bảng đầy đủ: [results/so_sanh_buoc9.md](../results/so_sanh_buoc9.md).
 
 | Chỉ số (%) | Targeted r3 | Đối chứng | Giả lập đêm | Giả lập − Đối chứng |
 |---|---:|---:|---:|---:|
-| mAP50 tổng | 47,0 | 47,0 | 46,9 | −0,1 [−0,75; +0,35] |
+| mAP50 tổng | 47,0 | 47,0 | 46,9 | −0,2 [−0,7; +0,4] |
 | mAP50 ảnh đêm | 41,4 | 41,2 | 40,6 | −0,6 |
 | mAP50 ảnh ngày | 48,6 | 48,7 | 48,5 | −0,2 |
 | Recall lớp yếu ban đêm | 22,6 | 21,4 | 19,8 | −1,6 |
@@ -851,7 +855,7 @@ Model vẫn là `targeted_r3/best.pt`, không đổi gì.
 
 ![Cắt ảnh thành ô](img/so_do_cat_o.png)
 
-**Kết quả trên test:**
+**Kết quả trên test:** Bảng đầy đủ: [results/so_sanh_buoc9.md](../results/so_sanh_buoc9.md).
 
 | Chỉ số (%) | Targeted r3 (cả ảnh) | + Cắt ô 2×2 | Chênh lệch |
 |---|---:|---:|---:|
@@ -889,7 +893,7 @@ Nếu ứng dụng cần chạy nhanh (ví dụ trên xe, thời gian thực), c
 
 | Cách làm | Nhắm vào | Kết quả | Chi phí | Đánh giá |
 |---|---|---|---|---|
-| 9a · Giả lập đêm khi train | Lớp yếu ban đêm | mAP50 −0,1 so với đối chứng, không có ý nghĩa thống kê | 8 epoch train | **Không dùng** |
+| 9a · Giả lập đêm khi train | Lớp yếu ban đêm | mAP50 −0,2 so với đối chứng, không có ý nghĩa thống kê | 8 epoch train | **Không dùng** |
 | 9b · Cắt ô 2×2 khi dự đoán | Vật nhỏ | mAP50 **+4,2**, recall vật < 16 px **+21** | Dự đoán chậm ~5 lần, precision −9 | **Nên dùng** khi không cần chạy thời gian thực |
 
 Hai kết quả này cùng củng cố bài học ở Bước 6: phải **phân loại đúng nguyên nhân** của lỗi trước khi sửa. Lỗi do **độ phân giải** thì sửa bằng cách tăng độ phân giải (cắt ô), và tác dụng rất lớn. Lỗi do **thiếu mẫu** thì phải thêm mẫu thật; giả lập ánh sáng không thay được.
@@ -942,6 +946,8 @@ Bước 9 đã thử hai hướng (mục 11): **cắt ô** cho vật nhỏ có t
 
 ## Phụ lục A · Số ảnh từng tầng của cả 5 tập
 
+Nguồn: [results/SPLIT.md](../results/SPLIT.md).
+
 | Thời điểm · thời tiết | Mật độ | Kho train | % | base | dev | pool | Kho val | % | test | holdout |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Ngày · tốt | thưa (≤10) | 4.446 | 6,36% | 191 | 64 | 1.273 | 610 | 6,10% | 305 | 305 |
@@ -977,27 +983,31 @@ Bước 9 đã thử hai hướng (mục 11): **cắt ô** cho vật nhỏ có t
 
 | File | Nội dung |
 |---|---|
-| `docs/KE_HOACH.md` | Kế hoạch chi tiết |
-| `configs/config.yaml` | Cấu hình đã chốt (Bước 0) |
-| `scripts/bdd_stream.py` | Đọc file nhãn lớn theo từng phần |
-| `scripts/step1_profile.py` | Bước 1: khảo sát |
-| `scripts/step2_split.py` | Bước 2–3: chia tập, đếm lát cắt |
-| `scripts/step4_yolo.py` | Bước 4: nhãn YOLO, danh sách ảnh, giấu nhãn pool |
-| `scripts/step5_train_m0.py` | Bước 5: train M0, ghi TIEN_DO.md |
-| `scripts/eval_slices.py` | Bước 6/8: chấm theo lát cắt, khoảng tin cậy |
-| `scripts/al_round.py` | Bước 7: một vòng active learning (chọn ảnh, mở nhãn, train, chấm) |
-| `scripts/compare_rounds.py` | So sánh nhanh các model, khoảng tin cậy ghép cặp |
-| `results/NHAT_KY_VONG_LAP.md` | Nhật ký từng vòng, từng nhánh |
-| `data/prepared/al/<nhánh>/r<vòng>/` | Danh sách ảnh đã chọn, thành phần, data.yaml từng vòng |
+| [`docs/KE_HOACH.md`](KE_HOACH.md) | Kế hoạch chi tiết |
+| [`configs/config.yaml`](../configs/config.yaml) | Cấu hình đã chốt (Bước 0) |
+| [`scripts/bdd_stream.py`](../scripts/bdd_stream.py) | Đọc file nhãn lớn theo từng phần |
+| [`scripts/step1_profile.py`](../scripts/step1_profile.py) | Bước 1: khảo sát |
+| [`scripts/step2_split.py`](../scripts/step2_split.py) | Bước 2–3: chia tập, đếm lát cắt |
+| [`scripts/step4_yolo.py`](../scripts/step4_yolo.py) | Bước 4: nhãn YOLO, danh sách ảnh, giấu nhãn pool |
+| [`scripts/step5_train_m0.py`](../scripts/step5_train_m0.py) | Bước 5: train M0, ghi TIEN_DO.md |
+| [`scripts/eval_slices.py`](../scripts/eval_slices.py) | Bước 6/8: chấm theo lát cắt, khoảng tin cậy |
+| [`scripts/al_round.py`](../scripts/al_round.py) | Bước 7: một vòng active learning (chọn ảnh, mở nhãn, train, chấm) |
+| [`scripts/compare_rounds.py`](../scripts/compare_rounds.py) | So sánh nhanh các model, khoảng tin cậy ghép cặp |
+| [`results/NHAT_KY_VONG_LAP.md`](../results/NHAT_KY_VONG_LAP.md) | Nhật ký từng vòng, từng nhánh |
+| [`data/prepared/al/<nhánh>/r<vòng>/`](../data/prepared/al/) | Danh sách ảnh đã chọn, thành phần, data.yaml từng vòng |
 | `runs/al/<nhánh>_r<vòng>/` | Model từng vòng (Targeted cuối: `targeted_r3/weights/best.pt`) |
-| `results/so_sanh_vong3.md`, `so_sanh_holdout.md` | Bảng so sánh trên test và holdout |
-| `results/profile.csv` | Mỗi ảnh một dòng: thuộc tính và số vật |
-| `results/SPLIT.md`, `splits/*.txt` | Kết quả chia và danh sách ảnh từng tập |
-| `results/slices.csv`, `slices_test/*.txt` | Số liệu và danh sách ảnh từng lát cắt |
-| `results/samples/*.jpg` | Ảnh mẫu 27 tầng |
-| `scripts/step9a_night_aug.py` | Bước 9a: train đối chứng và train có giả lập đêm (8 epoch) |
-| `scripts/step9b_tiles.py` | Bước 9b: dự đoán cả ảnh + 4 ô, gộp bằng NMS |
+| [`results/so_sanh_vong1.md`](../results/so_sanh_vong1.md), [`results/so_sanh_vong2.md`](../results/so_sanh_vong2.md), [`results/so_sanh_vong3.md`](../results/so_sanh_vong3.md) | Bảng so sánh sau từng vòng trên test |
+| [`results/so_sanh_holdout.md`](../results/so_sanh_holdout.md) | Bảng so sánh trên holdout (Bước 8) |
+| [`results/so_sanh_buoc9.md`](../results/so_sanh_buoc9.md) | Bảng so sánh Bước 9 trên test |
+| [`results/eval/report_test_m0.md`](../results/eval/report_test_m0.md) | Báo cáo đầy đủ M0 trên test |
+| [`data/prepared/STEP4.md`](../data/prepared/STEP4.md) | Thống kê nhãn YOLO (Bước 4) |
+| [`results/profile.csv`](../results/profile.csv) | Mỗi ảnh một dòng: thuộc tính và số vật |
+| [`results/SPLIT.md`](../results/SPLIT.md), [`results/splits/*.txt`](../results/splits/) | Kết quả chia và danh sách ảnh từng tập |
+| [`results/slices.csv`](../results/slices.csv), [`results/slices_test/*.txt`](../results/slices_test/) | Số liệu và danh sách ảnh từng lát cắt |
+| [`results/samples/*.jpg`](../results/samples/) | Ảnh mẫu 27 tầng |
+| [`scripts/step9a_night_aug.py`](../scripts/step9a_night_aug.py) | Bước 9a: train đối chứng và train có giả lập đêm (8 epoch) |
+| [`scripts/step9b_tiles.py`](../scripts/step9b_tiles.py) | Bước 9b: dự đoán cả ảnh + 4 ô, gộp bằng NMS |
 | `runs/step9/{ctrl,night_aug}/` | Model Bước 9a |
-| `scripts/relocate_paths.py` | Cập nhật đường dẫn tuyệt đối trong `data/prepared` khi đổi thư mục |
-| `models/{m0,random_r3,targeted_r3,oracle_r3}.pt` | 4 model cuối, dùng để chấm holdout ở Bước 8 |
+| [`scripts/relocate_paths.py`](../scripts/relocate_paths.py) | Cập nhật đường dẫn tuyệt đối trong [`data/prepared`](../data/prepared/) khi đổi thư mục |
+| [`models/{m0,random_r3,targeted_r3,oracle_r3}.pt`](../models/) | 4 model cuối, dùng để chấm holdout ở Bước 8 |
 | `runs/` | Toàn bộ lần train (M0: `m0_full/`, các vòng: `al/<nhánh>_r<vòng>/`); không đưa lên git |

@@ -24,3 +24,6 @@ venv/
 .idea/
 Thumbs.db
 desktop.ini
+
+# File tạm
+*.tmp

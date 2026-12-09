@@ -134,7 +134,7 @@ Mỗi bước ghi rõ: **mục đích → cách làm → đầu ra → kiểm tr
 
 **Mục đích:** ghi lại mọi lựa chọn trước khi thấy kết quả, để không "đặt luật sau khi xem đáp án".
 
-**Cách làm:** tạo file `configs/config.yaml` với các giá trị dưới đây (nhóm sửa nếu muốn). **Đã tạo ngày 09/12/2026.**
+**Cách làm:** tạo file [`configs/config.yaml`](../configs/config.yaml) với các giá trị dưới đây (nhóm sửa nếu muốn). **Đã tạo ngày 09/12/2026.**
 
 | Tham số | Giá trị đề xuất | Lý do |
 |---|---|---|
@@ -158,7 +158,7 @@ Mỗi bước ghi rõ: **mục đích → cách làm → đầu ra → kiểm tr
 
 **Mục đích:** trả lời góp ý số 1: trước khi chia phải biết kho có gì.
 
-**Cách làm:** chạy `scripts/step1_profile.py` trên 2 file nhãn (đọc từng phần, không nạp cả file vào RAM). Script chỉ đọc nhãn, không cần GPU.
+**Cách làm:** chạy [`scripts/step1_profile.py`](../scripts/step1_profile.py) trên 2 file nhãn (đọc từng phần, không nạp cả file vào RAM). Script chỉ đọc nhãn, không cần GPU.
 
 - Với mỗi ảnh, tính: thời tiết, thời điểm, cảnh, số vật, số vật nhỏ (< 32 px), số vật rất nhỏ (< 16 px), số vật bị che, số vật mỗi lớp, có lớp yếu hay không.
 - Gom thành bảng phân bố và bảng chéo, ví dụ thời điểm × mật độ.
@@ -168,7 +168,7 @@ Mỗi bước ghi rõ: **mục đích → cách làm → đầu ra → kiểm tr
 
 **Kiểm tra:** con số khớp với bài báo BDD (khoảng 53% ảnh ngày, 40% đêm; xe máy khoảng 0,2% số vật...). Nhóm xem lưới ảnh mẫu và ghi vài nhận xét vào báo cáo.
 
-**Kết quả (đã chạy ngày 09/12/2026, script `scripts/step1_profile.py`, khoảng 3 phút):**
+**Kết quả (đã chạy ngày 09/12/2026, script [`scripts/step1_profile.py`](../scripts/step1_profile.py), khoảng 3 phút):**
 
 | Chỉ số | Giá trị |
 |---|---|
@@ -182,7 +182,7 @@ Mỗi bước ghi rõ: **mục đích → cách làm → đầu ra → kiểm tr
 | Vật bị che | 47,3% |
 | Lớp | car 55,4% · traffic sign 18,7% · traffic light 14,5% · pedestrian 7,1% · truck 2,3% · bus 0,9% · bicycle 0,56% · rider 0,35% · **motorcycle 0,23%** (3.454 vật) · train 0,01% |
 
-Kết quả khớp với bài báo BDD. Ảnh mẫu từng ô nằm ở `results\samples\` (27 file, mỗi file 8 ảnh kèm số vật).
+Kết quả khớp với bài báo BDD. Ảnh mẫu từng ô nằm ở [`results\samples\`](../results/samples/) (27 file, mỗi file 8 ảnh kèm số vật).
 
 > Lưu ý kỹ thuật: file nhãn train 1,45 GB cần khoảng 8 GB RAM để đọc một lần. Máy ảo trên máy của nhóm chỉ có khoảng 4 GB, nên script sẽ được sửa để **đọc từng phần**, hoặc chạy trên Colab (12 GB RAM).
 
@@ -282,7 +282,7 @@ Dev có nhãn đầy đủ, **không bao giờ được đưa vào train**, và 
 
 #### 2.6 Kết quả chia thật (đã chạy ngày 09/12/2026)
 
-Script: `scripts/step2_split.py`, seed 42. Danh sách ảnh: `results\splits\` (`base.txt`, `dev.txt`, `pool.txt`, `test.txt`, `holdout.txt`). Không có ảnh trùng giữa các tập (script tự kiểm tra).
+Script: [`scripts/step2_split.py`](../scripts/step2_split.py), seed 42. Danh sách ảnh: [`results\splits\`](../results/splits/) (`base.txt`, `dev.txt`, `pool.txt`, `test.txt`, `holdout.txt`). Không có ảnh trùng giữa các tập (script tự kiểm tra).
 
 **a) Tổng quan:** tỉ lệ đêm, thời tiết xấu, ảnh đông, ảnh thưa của mỗi tập khớp với kho nguồn tới 0,1 điểm phần trăm.
 
@@ -393,7 +393,7 @@ Cấp *ảnh*: số ảnh thỏa điều kiện (kèm số vật trong các ản
 
 Cách làm này giống cách ngành ADAS kiểm thử theo **kịch bản**: không chỉ một con số chung mà chấm từng tình huống xe sẽ gặp.
 
-**Đầu ra (đã có):** `results/slices.csv` (số ảnh, số vật mỗi lát cắt trên test, holdout, dev) và `results/slices_test/*.txt` (danh sách ảnh mỗi lát cắt trên test).
+**Đầu ra (đã có):** [`results/slices.csv`](../results/slices.csv) (số ảnh, số vật mỗi lát cắt trên test, holdout, dev) và [`results/slices_test/*.txt`](../results/slices_test/) (danh sách ảnh mỗi lát cắt trên test).
 
 **Hard subset của đợt trước** vẫn được chạy lại để so với đợt trước, nhưng không còn là bằng chứng chính.
 
@@ -676,16 +676,16 @@ Lưu ý: PC phải bật suốt lúc train và không dùng GPU cho việc nặn
 
 | # | Việc | File | Trạng thái |
 |---|---|---|---|
-| 1 | Cấu hình | `configs/config.yaml` | **Xong** |
-| 2 | Khảo sát dữ liệu (đọc nhãn từng phần) | `scripts/bdd_stream.py`, `step1_profile.py` | **Xong** |
-| 3 | Chia tập theo tầng + lát cắt | `scripts/step2_split.py` | **Xong** |
+| 1 | Cấu hình | [`configs/config.yaml`](../configs/config.yaml) | **Xong** |
+| 2 | Khảo sát dữ liệu (đọc nhãn từng phần) | [`scripts/bdd_stream.py`](../scripts/bdd_stream.py), `step1_profile.py` | **Xong** |
+| 3 | Chia tập theo tầng + lát cắt | [`scripts/step2_split.py`](../scripts/step2_split.py) | **Xong** |
 | 4 | Chuyển nhãn + đóng gói, giấu nhãn pool | `prepare_data.py` (sửa) | Chưa làm |
-| 5 | Chấm điểm và chọn ảnh 3 nhánh | `scripts/al_round.py` | Chưa làm |
-| 6 | Đánh giá theo lát cắt + bootstrap | `scripts/eval_slices.py` | Chưa làm |
-| 7 | Notebook chạy toàn bộ vòng lặp, tự chạy tiếp khi ngắt | notebook vòng lặp (thay bằng `scripts/al_round.py`) | Chưa làm |
+| 5 | Chấm điểm và chọn ảnh 3 nhánh | [`scripts/al_round.py`](../scripts/al_round.py) | Chưa làm |
+| 6 | Đánh giá theo lát cắt + bootstrap | [`scripts/eval_slices.py`](../scripts/eval_slices.py) | Chưa làm |
+| 7 | Notebook chạy toàn bộ vòng lặp, tự chạy tiếp khi ngắt | notebook vòng lặp (thay bằng [`scripts/al_round.py`](../scripts/al_round.py)) | Chưa làm |
 | 8 | Nhật ký vòng lặp (tự sinh) | `NHAT_KY_VONG_LAP.md` | Chưa làm |
 | 9 | Hướng dẫn chạy | hướng dẫn chạy (nay ở `README.md`) | Chưa làm |
-| 10 | Báo cáo | `docs/BAO_CAO.md` | Sau khi có kết quả |
+| 10 | Báo cáo | [`docs/BAO_CAO.md`](BAO_CAO.md) | Sau khi có kết quả |
 
 **Thứ tự làm khi nhóm chốt:** 1 → 2–3 (chạy trên máy, xem kết quả khảo sát cùng nhóm) → 4 → 5–7 (kiểm tra trên dữ liệu nhỏ trước) → chạy trên Colab.
 
