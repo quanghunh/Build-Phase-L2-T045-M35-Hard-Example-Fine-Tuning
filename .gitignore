@@ -27,3 +27,6 @@ desktop.ini
 
 # File tạm
 *.tmp
+
+# Log train cá nhân (minh chứng, không đưa lên git)
+logs/
