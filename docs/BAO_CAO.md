@@ -1,6 +1,6 @@
 # M35 · Hard Example Fine-Tuning: Active learning theo điểm yếu trên BDD100K – Báo cáo
 
-**Nhóm:** [Tên nhóm] · **Cập nhật:** 09/12/2026 · **Trạng thái:** đã xong Bước 0–9. Targeted đạt cả 4 ngưỡng thành công trên test và holdout. Bước 9: cắt ô khi dự đoán thêm +4,2 mAP50, giả lập đêm không có tác dụng.
+**Nhóm:** Vạn sự tùy duyên · **Cập nhật:** 09/12/2026 · **Trạng thái:** đã xong Bước 0–9. Targeted đạt cả 4 ngưỡng thành công trên test và holdout. Bước 9: cắt ô khi dự đoán thêm +4,2 mAP50, giả lập đêm không có tác dụng.
 
 ---
 
@@ -360,7 +360,7 @@ Số vật từng lớp sau khi chuyển: (nguồn: [data/prepared/STEP4.md](../
 
 ### 8.1 Bước 5 · Train M0
 
-**Cách chạy:** script [`scripts/step5_train_m0.py`](../scripts/step5_train_m0.py) chạy trên PC (RTX 5050 8 GB). Script đọc tham số từ [`configs/config.yaml`](../configs/config.yaml), train trên base 3.000 ảnh, và sau mỗi epoch chấm trên dev 1.000 ảnh. Sau mỗi epoch, script ghi file `TIEN_DO.md` gồm epoch, tốc độ, thời gian còn lại và mAP trên dev, để theo dõi trong lúc train.
+**Cách chạy:** script [`scripts/step5_train_m0.py`](../scripts/step5_train_m0.py). Script đọc tham số từ [`configs/config.yaml`](../configs/config.yaml), train trên base 3.000 ảnh, và sau mỗi epoch chấm trên dev 1.000 ảnh. Sau mỗi epoch, script ghi file `TIEN_DO.md` gồm epoch, tốc độ, thời gian còn lại và mAP trên dev, để theo dõi trong lúc train.
 
 **Sự cố và cách xử lý:**
 
